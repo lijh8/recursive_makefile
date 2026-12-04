@@ -6,8 +6,9 @@ LDFLAGS  = -L../foo # -shared -static
 LDLIBS   = -lfoo
 
 CXXFLAGS += -std=c++23 -fmodules
-CXXFLAGS += '-fmodule-mapper=|@g++-mapper-server -r../foo/gcm.cache'
 CPPFLAGS += -Mno-modules
+# 如果模块代码和客户代码不在同一个目录，客户代码需要指出模块gcm.cache的位置
+CXXFLAGS += '-fmodule-mapper=|@g++-mapper-server -r../foo/gcm.cache'
 
 ifneq ($(wildcard *.cpp),)
 CC       = $(CXX) # link with CXX for .cpp
