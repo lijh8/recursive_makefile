@@ -1,8 +1,8 @@
 # build dynamic library with -fPIC -shared
-CFLAGS   = -g -fPIC # -O3
-CXXFLAGS = -g -fPIC # -O3
+CFLAGS   = -g -fPIC # -O3 -fhardened
+CXXFLAGS = -g -fPIC # -O3 -fhardened
 CPPFLAGS = -MMD -MP # -I../foo -DNDEBUG
-LDFLAGS  = -shared # -L../foo -static
+LDFLAGS  = -shared # -L../foo -fhardened -static
 LDLIBS   = # -lfoo
 
 CXXFLAGS += -std=c++23 -fmodules
