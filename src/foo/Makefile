@@ -1,8 +1,8 @@
 # sub-makefile
 # build dynamic library with -fPIC -shared
 # fully static link with archive -static
-CFLAGS   = -Wall -Wextra -fPIC # -g -O3 -std=c11
-CXXFLAGS = -Wall -Wextra -fPIC # -g -O3 -std=c++11
+CFLAGS   = -Wall -Wextra -fPIC # -g -O3 -fhardened -std=c11
+CXXFLAGS = -Wall -Wextra -fPIC # -g -O3 -fhardened -std=c++11
 CPPFLAGS = -MMD -MP # -I../foo -DNDEBUG
 LDFLAGS  = -shared # -L../foo -static
 LDLIBS   = # -lfoo
@@ -14,21 +14,25 @@ endif
 
 LDFLAGS  += -Wl,-soname,$(soname)
 
+# echo | gcc -O3 -dM -E - | grep FORTIFY
 # make BUILD_TYPE=SANITIZE
-BUILD_TYPE ?= RELEASE
-ifeq ($(BUILD_TYPE),SANITIZE)
+BUILD_TYPE_UPPER := $(shell printf '%s' '$(BUILD_TYPE)' | tr '[:lower:]' '[:upper:]')
+ifeq ($(BUILD_TYPE_UPPER),)
+# empty by default
+else ifeq ($(BUILD_TYPE_UPPER),SANITIZE)
 SANITIZE = -fsanitize=address,undefined
 CFLAGS   += -g $(SANITIZE)
 CXXFLAGS += -g $(SANITIZE)
 LDFLAGS  += $(SANITIZE)
-else ifeq ($(BUILD_TYPE),DEBUG)
+else ifeq ($(BUILD_TYPE_UPPER),DEBUG)
 CFLAGS   += -g
 CXXFLAGS += -g
-else ifeq ($(BUILD_TYPE),RELEASE)
-CFLAGS   += -O3
-CXXFLAGS += -O3
+else ifeq ($(BUILD_TYPE_UPPER),RELEASE)
+CFLAGS   += -O3 -fhardened
+CXXFLAGS += -O3 -fhardened
+LDFLAGS  += -fhardened
 else
-$(error Unknown BUILD_TYPE: $(BUILD_TYPE). Use SANITIZE, DEBUG, or RELEASE)
+$(error Unknown BUILD_TYPE: '$(BUILD_TYPE)'. Use SANITIZE, DEBUG, or RELEASE)
 endif
 
 target   = foo
