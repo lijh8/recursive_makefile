@@ -15,7 +15,7 @@ LDFLAGS  += -Wl,-rpath,'$$ORIGIN/../foo:$$ORIGIN/../lib'
 
 # echo | gcc -O3 -dM -E - | grep FORTIFY
 # make BUILD_TYPE=SANITIZE
-BUILD_TYPE_UPPER := $(shell printf '%s' '$(BUILD_TYPE)' | tr '[:lower:]' '[:upper:]')
+BUILD_TYPE_UPPER = $(shell printf '%s' '$(BUILD_TYPE)' | tr '[:lower:]' '[:upper:]')
 ifeq ($(BUILD_TYPE_UPPER),)
 # empty by default
 else ifeq ($(BUILD_TYPE_UPPER),SANITIZE)
@@ -45,8 +45,8 @@ endif
 target   = main
 
 # target name is basename of one of the source files
-$(target): $(addsuffix .o,$(basename $(wildcard *.c *.cpp)))
+$(target) : $(addsuffix .o,$(basename $(wildcard *.c *.cpp)))
 
 -include *.d
-clean: ; rm -f *.o *.d $(target)
-.PHONY: clean
+clean : ; rm -f *.o *.d $(target)
+.PHONY : clean

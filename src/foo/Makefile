@@ -16,7 +16,7 @@ LDFLAGS  += -Wl,-soname,$(soname)
 
 # echo | gcc -O3 -dM -E - | grep FORTIFY
 # make BUILD_TYPE=SANITIZE
-BUILD_TYPE_UPPER := $(shell printf '%s' '$(BUILD_TYPE)' | tr '[:lower:]' '[:upper:]')
+BUILD_TYPE_UPPER = $(shell printf '%s' '$(BUILD_TYPE)' | tr '[:lower:]' '[:upper:]')
 ifeq ($(BUILD_TYPE_UPPER),)
 # empty by default
 else ifeq ($(BUILD_TYPE_UPPER),SANITIZE)
@@ -39,24 +39,24 @@ target   = foo
 semver   = 1.2.3
 soname   = lib$(target).so.$(firstword $(subst ., ,$(semver)))
 
-all: lib$(target).so $(soname) lib$(target).so.$(semver) lib$(target).a
+all : lib$(target).so $(soname) lib$(target).so.$(semver) lib$(target).a
 
-lib$(target).so $(soname) lib$(target).so.$(semver): $(target)
+lib$(target).so $(soname) lib$(target).so.$(semver) &: $(target)
 	cp $(target) lib$(target).so.$(semver)
 	ln -fs lib$(target).so.$(semver) $(soname)
 	ln -fs $(soname) lib$(target).so
 
 # target name is basename of one of the source files
-$(target): $(addsuffix .o,$(basename $(wildcard *.c *.cpp)))
+$(target) : $(addsuffix .o,$(basename $(wildcard *.c *.cpp)))
 
 # archive
-(%): % ;
-%.a:
+(%) : % ;
+%.a :
 	rm -f $@ # remove for clean build
 	$(AR) $(ARFLAGS) $@ $^
-lib$(target).a: lib$(target).a($(addsuffix .o,$(basename $(wildcard *.c *.cpp))))
-.SECONDARY: $(addsuffix .o,$(basename $(wildcard *.c *.cpp)))
+lib$(target).a : lib$(target).a($(addsuffix .o,$(basename $(wildcard *.c *.cpp))))
+.SECONDARY : $(addsuffix .o,$(basename $(wildcard *.c *.cpp)))
 
 -include *.d
-clean: ; rm -f *.o *.d $(target) lib*.so* lib*.a
-.PHONY: all clean
+clean : ; rm -f *.o *.d $(target) lib*.so* lib*.a
+.PHONY : all clean
